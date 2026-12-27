@@ -1,0 +1,12 @@
+﻿<Router AppAssembly="@typeof(MauiProgram).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData"
+                   DefaultLayout="@typeof(MauiApp1.Components.Layout.MainLayout)" />
+    </Found>
+
+    <NotFound>
+        <LayoutView Layout="@typeof(MauiApp1.Components.Layout.MainLayout)">
+            <h2>Page not found</h2>
+        </LayoutView>
+    </NotFound>
+</Router>

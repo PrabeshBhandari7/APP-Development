@@ -1,0 +1,294 @@
+﻿
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Forms
+@using MauiApp1.Models
+@using MauiApp1.Data
+
+@inject AppDbContext Db
+
+<h1>Student Management</h1>
+<p>Manage your registered students.</p>
+
+<div style="background:white; padding:25px; border-radius:12px; margin-bottom:25px;">
+
+    <h3>@(isEditing ? "Edit Student" : "Add New Student")</h3>
+
+    <EditForm Model="@newStudent" OnValidSubmit="SaveStudent">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+
+            <div>
+                <label>Student ID</label>
+                <InputText @bind-Value="newStudent.StudentId"
+                           placeholder="e.g. STU001"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Full Name</label>
+                <InputText @bind-Value="newStudent.FullName"
+                           placeholder="Enter full name"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Email</label>
+                <InputText @bind-Value="newStudent.Email"
+                           placeholder="Enter email"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Programme</label>
+                <InputText @bind-Value="newStudent.Programme"
+                           placeholder="e.g. BSc CSIT"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Semester</label>
+                <InputText @bind-Value="newStudent.Semester"
+                           placeholder="e.g. Semester 1"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Phone</label>
+                <InputText @bind-Value="newStudent.Phone"
+                           placeholder="Enter phone number"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+            <div>
+                <label>Address</label>
+                <InputText @bind-Value="newStudent.Address"
+                           placeholder="Enter address"
+                           style="width:100%; padding:10px;" />
+            </div>
+
+        </div>
+
+        <button type="submit"
+                style="margin-top:20px; padding:12px 25px; background:#14213d; color:white; border:0; border-radius:6px;">
+            @(isEditing ? "Update Student" : "Add Student")
+        </button>
+
+        @if (isEditing)
+        {
+            <button type="button"
+                    @onclick="CancelEdit"
+                    style="margin-top:20px; margin-left:10px; padding:12px 25px; background:#64748b; color:white; border:0; border-radius:6px;">
+                Cancel
+            </button>
+        }
+
+    </EditForm>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <p style="margin-top:15px;">@message</p>
+    }
+
+</div>
+
+<div style="background:white; padding:25px; border-radius:12px;">
+
+    <h3>Registered Students</h3>
+
+    @if (loading)
+    {
+        <p>Loading students...</p>
+    }
+    else if (students.Count == 0)
+    {
+        <p>No students registered yet.</p>
+    }
+    else
+    {
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse;">
+
+                <thead>
+                    <tr style="background:#f1f4f8; text-align:left;">
+                        <th style="padding:12px;">Student ID</th>
+                        <th style="padding:12px;">Full Name</th>
+                        <th style="padding:12px;">Email</th>
+                        <th style="padding:12px;">Programme</th>
+                        <th style="padding:12px;">Semester</th>
+                        <th style="padding:12px;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var student in students)
+                    {
+                        <tr>
+                            <td style="padding:12px;">@student.StudentId</td>
+                            <td style="padding:12px;">@student.FullName</td>
+                            <td style="padding:12px;">@student.Email</td>
+                            <td style="padding:12px;">@student.Programme</td>
+                            <td style="padding:12px;">@student.Semester</td>
+
+                            <td style="padding:12px;">
+
+                                <button type="button"
+                                        @onclick="() => EditStudent(student)"
+                                        style="background:#2563eb;color:white;padding:7px 12px;border:0;border-radius:5px;">
+                                    Edit
+                                </button>
+
+                                <button type="button"
+                                        @onclick="() => DeleteStudent(student.Id)"
+                                        style="background:#dc3545;color:white;padding:7px 12px;border:0;border-radius:5px;">
+                                    Delete
+                                </button>
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Student> students = new();
+
+    private Student newStudent = new();
+
+    private string message = "";
+
+    private bool loading = true;
+
+    private bool isEditing = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadStudents();
+        }
+        catch (Exception ex)
+        {
+            message = "Database connection error: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task LoadStudents()
+    {
+        students = await Db.Students
+            .OrderBy(s => s.StudentId)
+            .ToListAsync();
+    }
+
+    private async Task SaveStudent()
+    {
+        try
+        {
+            if (isEditing)
+            {
+                var existingStudent = await Db.Students
+                    .FirstOrDefaultAsync(s => s.Id == newStudent.Id);
+
+                if (existingStudent == null)
+                {
+                    message = "Student not found.";
+                    return;
+                }
+
+                existingStudent.StudentId = newStudent.StudentId;
+                existingStudent.FullName = newStudent.FullName;
+                existingStudent.Email = newStudent.Email;
+                existingStudent.Programme = newStudent.Programme;
+                existingStudent.Semester = newStudent.Semester;
+                existingStudent.Phone = newStudent.Phone;
+                existingStudent.Address = newStudent.Address;
+
+                message = "Student updated successfully!";
+            }
+            else
+            {
+                newStudent.CreatedAt = DateTime.UtcNow;
+
+                Db.Students.Add(newStudent);
+
+                message = "Student added successfully!";
+            }
+
+            await Db.SaveChangesAsync();
+
+            newStudent = new Student();
+            isEditing = false;
+
+            await LoadStudents();
+        }
+        catch (Exception ex)
+        {
+            message = "Could not save student: " + ex.Message;
+        }
+    }
+
+    private void EditStudent(Student student)
+    {
+        newStudent = new Student
+        {
+            Id = student.Id,
+            StudentId = student.StudentId,
+            FullName = student.FullName,
+            Email = student.Email,
+            Programme = student.Programme,
+            Semester = student.Semester,
+            Phone = student.Phone,
+            Address = student.Address,
+            Status = student.Status,
+            ProfilePicture = student.ProfilePicture,
+            CreatedAt = student.CreatedAt
+        };
+
+        isEditing = true;
+
+        message = "Editing student: " + student.FullName;
+    }
+
+    private void CancelEdit()
+    {
+        newStudent = new Student();
+        isEditing = false;
+        message = "";
+    }
+
+    private async Task DeleteStudent(int id)
+    {
+        try
+        {
+            var student = await Db.Students
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (student == null)
+                return;
+
+            Db.Students.Remove(student);
+
+            await Db.SaveChangesAsync();
+
+            if (newStudent.Id == id && isEditing)
+                CancelEdit();
+
+            await LoadStudents();
+
+            message = "Student deleted successfully.";
+        }
+        catch (Exception ex)
+        {
+            message = "Could not delete student: " + ex.Message;
+        }
+    }
+}

@@ -1,0 +1,40 @@
+﻿@page "/database-test"
+
+@using Microsoft.EntityFrameworkCore
+@using MauiApp1.Data
+
+@inject AppDbContext Db
+
+<h2>Database Connection Test</h2>
+
+<p>@connectionMessage</p>
+
+<button @onclick="CheckConnection"
+        style="padding:10px 20px; background:#14213d; color:white; border:0; border-radius:6px;">
+    Check Connection
+</button>
+
+@code {
+    private string connectionMessage = "Checking SQLite connection...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CheckConnection();
+    }
+
+    private async Task CheckConnection()
+    {
+        try
+        {
+            bool connected = await Db.Database.CanConnectAsync();
+
+            connectionMessage = connected
+                ? "SQLite database connected successfully!"
+                : "Unable to connect to SQLite database.";
+        }
+        catch (Exception ex)
+        {
+            connectionMessage = "SQLite connection failed: " + ex.Message;
+        }
+    }
+}

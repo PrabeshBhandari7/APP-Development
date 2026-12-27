@@ -1,0 +1,138 @@
+﻿
+@page "/"
+@layout LoginLayout
+@inject NavigationManager Navigation
+
+<div class="login-card">
+    <div class="login-logo">SA</div>
+
+    <h1>Welcome back</h1>
+    <p class="login-subtitle">Sign in to your assessment dashboard</p>
+
+    <div class="login-form">
+        <label>Username</label>
+        <input @bind="username" placeholder="Enter your username" />
+
+        <label>Password</label>
+        <input type="password" @bind="password"
+               placeholder="Enter your password" />
+
+        @if (!string.IsNullOrWhiteSpace(errorMessage))
+        {
+            <p class="login-error">@errorMessage</p>
+        }
+
+        <button @onclick="LoginUser">Sign In</button>
+    </div>
+
+    <p class="login-footer">
+        Student Assessment &amp; Grade Management System
+    </p>
+</div>
+
+<style>
+    .login-card {
+        background: white;
+        width: 100%;
+        max-width: 420px;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 35px #17255412;
+    }
+
+    .login-logo {
+        width: 55px;
+        height: 55px;
+        display: grid;
+        place-items: center;
+        background: #1e3a8a;
+        color: white;
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: 20px;
+        margin-bottom: 25px;
+    }
+
+    .login-card h1 {
+        color: #172554;
+        font-size: 28px;
+        margin: 0;
+    }
+
+    .login-subtitle, .login-footer {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .login-form label {
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .login-form input {
+        padding: 13px;
+        border: 1px solid #dbe2ea;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .login-form input:focus {
+        border-color: #2563eb;
+    }
+
+    .login-form button {
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #1e3a8a;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+
+    .login-form button:hover {
+        background: #1d4ed8;
+    }
+
+    .login-error {
+        color: #dc2626;
+        font-size: 13px;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 28px;
+        font-size: 12px;
+    }
+</style>
+
+@code {
+    private string username = "";
+    private string password = "";
+    private string errorMessage = "";
+
+    private void LoginUser()
+    {
+        // Demonstration credentials only
+        if (username == "admin" && password == "admin123")
+        {
+            Navigation.NavigateTo("/dashboard");
+        }
+        else
+        {
+            errorMessage = "Invalid username or password.";
+        }
+    }
+}

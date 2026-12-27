@@ -1,0 +1,45 @@
+﻿
+@inherits LayoutComponentBase
+
+<div style="display:flex; min-height:100vh; background:#f4f6fa;">
+
+    <aside style="width:250px; min-width:250px; background:#14213d; color:white; padding:25px 15px;">
+
+        <h2 style="margin-bottom:35px;">GradeTrack</h2>
+
+        <nav style="display:flex; flex-direction:column; gap:15px;">
+
+            <NavLink href="/dashboard" Match="NavLinkMatch.All"
+                     style="color:white; text-decoration:none; padding:12px;">
+                Dashboard
+            </NavLink>
+
+            <NavLink href="/students"
+                     style="color:white; text-decoration:none; padding:12px;">
+                Student Management
+            </NavLink>
+
+            <NavLink href="/subjects"
+                     style="color:white; text-decoration:none; padding:12px;">
+                Subjects
+            </NavLink>
+
+            <NavLink href="/marks"
+                     style="color:white; text-decoration:none; padding:12px;">
+                Marks
+            </NavLink>
+
+        </nav>
+    </aside>
+
+    <main style="flex:1; min-width:0; padding:30px;">
+
+        <header style="background:white; padding:18px 25px; border-radius:10px; margin-bottom:25px;">
+            Student Assessment System
+            <span style="float:right;">Administrator</span>
+        </header>
+
+        @Body
+
+    </main>
+</div>
